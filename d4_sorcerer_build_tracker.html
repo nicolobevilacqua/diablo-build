@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D4 — Sorcerer Build Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0a0810;
+    --bg2:       #100d1a;
+    --bg3:       #16112a;
+    --border:    #2a2040;
+    --border2:   #3d2f6e;
+    --gold:      #c8973a;
+    --gold2:     #e8b84b;
+    --orange:    #e07730;
+    --purple:    #8b5cf6;
+    --purple2:   #a78bfa;
+    --mythic:    #d4a0ff;
+    --unique:    #ffcf7a;
+    --legendary: #c8973a;
+    --text:      #d4c9e8;
+    --text-dim:  #8a7fa8;
+    --green:     #4ade80;
+    --red:       #f87171;
+    --glow:      rgba(139,92,246,0.15);
+    --glow2:     rgba(200,151,58,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Crimson Pro', serif;
+    font-size: 16px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND AMBIANCE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(139,92,246,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 30% at 80% 80%, rgba(200,151,58,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border2);
+    position: relative;
+  }
+  header::after {
+    content: '';
+    display: block;
+    width: 200px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin: 0 auto;
+    margin-top: 1rem;
+  }
+  .header-tag {
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.35em;
+    color: var(--purple2);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold2), var(--orange), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+  }
+  .header-sub {
+    font-size: 1rem;
+    color: var(--text-dim);
+    font-style: italic;
+    margin-top: 0.4rem;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .global-progress {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .progress-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+  .progress-bar-wrap {
+    flex: 1;
+    min-width: 120px;
+    height: 6px;
+    background: var(--bg3);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--purple), var(--gold));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+  .progress-count {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--gold2);
+    white-space: nowrap;
+  }
+
+  /* ── BUILD SECTION ── */
+  .build-section {
+    margin-bottom: 3rem;
+  }
+  .build-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.12em;
+    color: var(--gold2);
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1.2rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .build-title::before {
+    content: '';
+    display: inline-block;
+    width: 28px;
+    height: 2px;
+    background: linear-gradient(to right, var(--gold), transparent);
+  }
+  .build-badge {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.2em 0.7em;
+    border-radius: 3px;
+    background: rgba(200,151,58,0.12);
+    border: 1px solid rgba(200,151,58,0.3);
+    color: var(--gold);
+  }
+  .build-progress-mini {
+    margin-left: auto;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+  .build-progress-mini span { color: var(--gold2); }
+
+  /* ── ITEMS GRID ── */
+  .items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1rem;
+  }
+
+  /* ── ITEM CARD ── */
+  .item-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.25s, box-shadow 0.25s;
+    position: relative;
+  }
+  .item-card:hover {
+    border-color: var(--border2);
+    box-shadow: 0 0 20px rgba(139,92,246,0.08);
+  }
+  .item-card.owned {
+    border-color: rgba(74,222,128,0.35);
+    box-shadow: 0 0 12px rgba(74,222,128,0.06);
+  }
+  .item-card.owned .item-header { background: rgba(74,222,128,0.04); }
+
+  /* ── ITEM HEADER ── */
+  .item-header {
+    padding: 0.9rem 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+    background: rgba(255,255,255,0.01);
+  }
+  .item-header:hover { background: rgba(255,255,255,0.03); }
+
+  .item-checkbox {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border2);
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    background: transparent;
+  }
+  .item-card.owned .item-checkbox {
+    border-color: var(--green);
+    background: rgba(74,222,128,0.15);
+  }
+  .item-checkbox svg { display: none; }
+  .item-card.owned .item-checkbox svg { display: block; }
+
+  .item-meta { flex: 1; min-width: 0; }
+
+  .item-slot {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 0.2rem;
+  }
+  .item-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .item-name.legendary { color: var(--legendary); }
+  .item-name.unique     { color: var(--unique); }
+  .item-name.mythic     { color: var(--mythic); }
+
+  .item-type-badge {
+    display: inline-block;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.15em 0.5em;
+    border-radius: 2px;
+    margin-top: 0.25rem;
+  }
+  .badge-legendary { background: rgba(200,151,58,0.15); color: var(--legendary); border: 1px solid rgba(200,151,58,0.25); }
+  .badge-unique     { background: rgba(255,207,122,0.12); color: var(--unique);     border: 1px solid rgba(255,207,122,0.2); }
+  .badge-mythic     { background: rgba(212,160,255,0.12); color: var(--mythic);     border: 1px solid rgba(212,160,255,0.25); }
+
+  .owned-badge {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--green);
+    background: rgba(74,222,128,0.08);
+    border: 1px solid rgba(74,222,128,0.2);
+    padding: 0.15em 0.5em;
+    border-radius: 3px;
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .item-card.owned .owned-badge { opacity: 1; }
+
+  /* ── ITEM EFFECT ── */
+  .item-effect {
+    padding: 0 1rem 0.6rem 1rem;
+    font-size: 0.85rem;
+    color: var(--orange);
+    font-style: italic;
+    line-height: 1.4;
+    border-bottom: 1px solid var(--border);
+    margin-left: 0;
+  }
+
+  /* ── AFFIXES ── */
+  .affixes-wrap {
+    padding: 0.6rem 1rem 0.8rem;
+  }
+  .affixes-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 0.5rem;
+  }
+
+  .affix-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.35rem 0;
+    cursor: pointer;
+    user-select: none;
+    border-radius: 4px;
+    transition: background 0.15s;
+    padding-left: 0.3rem;
+  }
+  .affix-row:hover { background: rgba(255,255,255,0.025); }
+
+  .affix-check {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--border2);
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .affix-row.checked .affix-check {
+    border-color: var(--green);
+    background: rgba(74,222,128,0.15);
+  }
+  .affix-check-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    display: none;
+  }
+  .affix-row.checked .affix-check-dot { display: block; }
+
+  .affix-text {
+    font-size: 0.82rem;
+    line-height: 1.35;
+    color: var(--text);
+    transition: color 0.2s;
+  }
+  .affix-row.checked .affix-text {
+    color: var(--text-dim);
+    text-decoration: line-through;
+    text-decoration-color: rgba(255,255,255,0.15);
+  }
+  .affix-text.highlight { color: var(--orange); }
+  .affix-row.checked .affix-text.highlight {
+    color: var(--text-dim);
+  }
+
+  /* ── UNLOCK NOTE ── */
+  .unlock-note {
+    font-size: 0.72rem;
+    color: var(--purple2);
+    font-style: italic;
+    padding: 0.4rem 1rem 0.6rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── RESET BTN ── */
+  .reset-wrap {
+    text-align: center;
+    margin-top: 2.5rem;
+  }
+  .btn-reset {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text-dim);
+    padding: 0.55em 1.5em;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-reset:hover {
+    border-color: var(--red);
+    color: var(--red);
+    background: rgba(248,113,113,0.05);
+  }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 2.5rem 0;
+  }
+  .section-divider::before,
+  .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border2), transparent);
+  }
+  .section-divider span {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--border2);
+    text-transform: uppercase;
+  }
+
+  /* ── TOOLTIP SOURCE ── */
+  .source-note {
+    font-size: 0.7rem;
+    color: var(--purple2);
+    font-style: italic;
+    padding: 0.3rem 1rem 0.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 1.6rem; }
+    .items-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="header-tag">Diablo IV — Sorcerer</div>
+    <h1>Build Tracker</h1>
+    <div class="header-sub">Segna gli oggetti e i bonus che hai già ottenuto</div>
+  </header>
+
+  <!-- GLOBAL PROGRESS -->
+  <div class="global-progress">
+    <div class="progress-label">Progresso Totale</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="globalBar" style="width:0%"></div>
+    </div>
+    <div class="progress-count" id="globalCount">0 / 0 item</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- BUILD 1 -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="build-section">
+    <div class="build-title">
+      Build 1 — Aspect Standard
+      <span class="build-badge">Legendary</span>
+      <span class="build-progress-mini" id="b1count"><span>0</span> / 9 item</span>
+    </div>
+
+    <div class="items-grid" id="build1">
+
+      <!-- 1. HELM -->
+      <div class="item-card" data-build="1" data-id="b1-helm">
+        <div class="item-header" onclick="toggleItem(this)">
+          <div class="item-checkbox">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="item-meta">
+            <div class="item-slot">Helm</div>
+            <div class="item-name legendary">Aspect of Heavenly Strength</div>
+            <span class="item-type-badge badge-legendary">Legendary Aspect · Defensive · Sorcerer</span>
+          </div>
+          <div class="owned-badge">✓ Ottenuto</div>
+        </div>
+        <div class="item-effect">While wielding a Two Handed Weapon, gain [30-40%] Damage Reduction.</div>
+        <div class="affixes-wrap">
+          <div class="affixes-label">Affissi</div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Intelligence</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Maximum Life</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Armor</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ Cooldown Reduction</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">⚔ Defensive: Maximum Life (Worldly Endurance)</div></div>
+        </div>
+      </div>
+
+      <!-- 2. CHEST -->
+      <div class="item-card" data-build="1" data-id="b1-chest">
+        <div class="item-header" onclick="toggleItem(this)">
+          <div class="item-checkbox"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="item-meta">
+            <div class="item-slot">Chest Armor</div>
+            <div class="item-name unique">Raiment of the Sea</div>
+            <span class="item-type-badge badge-unique">Unique · Sorcerer</span>
+          </div>
+          <div class="owned-badge">✓ Ottenuto</div>
+        </div>
+        <div class="item-effect">Blizzard's effects linger on enemies for an additional [100-120%] of its duration.</div>
+        <div class="affixes-wrap">
+          <div class="affixes-label">Affissi</div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ Intelligence</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ Maximum Life</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Armor</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Resistance to All Elements</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">⚔ Defensive: Maximum Life (Worldly Endurance)</div></div>
+        </div>
+      </div>
+
+      <!-- 3. GLOVES -->
+      <div class="item-card" data-build="1" data-id="b1-gloves">
+        <div class="item-header" onclick="toggleItem(this)">
+          <div class="item-checkbox"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="item-meta">
+            <div class="item-slot">Gloves</div>
+            <div class="item-name legendary">Aspect of Arrogance</div>
+            <span class="item-type-badge badge-legendary">Legendary Aspect · Offensive · Sorcerer</span>
+          </div>
+          <div class="owned-badge">✓ Ottenuto</div>
+        </div>
+        <div class="item-effect">Shock Skills deal x [30-45%] increased damage to Close or Stunned enemies. These bonuses can stack.</div>
+        <div class="affixes-wrap">
+          <div class="affixes-label">Affissi</div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Intelligence</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ Damage Over Time Multiplier</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Ranks to Core Skills</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Maximum Life</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">⚔ Offensive: Damage Over Time (Worldly Finesse)</div></div>
+        </div>
+      </div>
+
+      <!-- 4. PANTS -->
+      <div class="item-card" data-build="1" data-id="b1-pants">
+        <div class="item-header" onclick="toggleItem(this)">
+          <div class="item-checkbox"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="item-meta">
+            <div class="item-slot">Pants</div>
+            <div class="item-name legendary">Mage-Lord's Aspect</div>
+            <span class="item-type-badge badge-legendary">Legendary Aspect · Defensive · Sorcerer</span>
+          </div>
+          <div class="owned-badge">✓ Ottenuto</div>
+        </div>
+        <div class="item-effect">Dealing Shock damage to Close enemies grants [30-45%] Damage Reduction for 6 seconds.</div>
+        <div class="affixes-wrap">
+          <div class="affixes-label">Affissi</div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ Intelligence</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Maximum Life</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Armor</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Resistance to All Elements</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">⚔ Defensive: Maximum Life (Worldly Endurance)</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">🔸 90 Intelligence (×2)</div></div>
+        </div>
+      </div>
+
+      <!-- 5. BOOTS -->
+      <div class="item-card" data-build="1" data-id="b1-boots">
+        <div class="item-header" onclick="toggleItem(this)">
+          <div class="item-checkbox"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="item-meta">
+            <div class="item-slot">Boots</div>
+            <div class="item-name legendary">Aspect of Shredding Blades</div>
+            <span class="item-type-badge badge-legendary">Legendary Aspect · Utility · Sorcerer</span>
+          </div>
+          <div class="owned-badge">✓ Ottenuto</div>
+        </div>
+        <div class="item-effect">Conjuration damage makes enemies Vulnerable for 4 seconds. You deal x [15-20%] increased damage to Vulnerable enemies.</div>
+        <div class="affixes-wrap">
+          <div class="affixes-label">Affissi</div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ Intelligence</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Maximum Life</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Ranks to Blizzard</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Armor</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">⚔ Mobility: Movement Speed (Natural Motion)</div></div>
+        </div>
+      </div>
+
+      <!-- 6. WEAPON -->
+      <div class="item-card" data-build="1" data-id="b1-weapon">
+        <div class="item-header" onclick="toggleItem(this)">
+          <div class="item-checkbox"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="item-meta">
+            <div class="item-slot">Weapon (Staff)</div>
+            <div class="item-name legendary">Aspect of Armageddon</div>
+            <span class="item-type-badge badge-legendary">Legendary Aspect · Offensive · Sorcerer</span>
+          </div>
+          <div class="owned-badge">✓ Ottenuto</div>
+        </div>
+        <div class="item-effect">Your Ultimate Skill grants you [150-225%] increased damage of its element type while active.</div>
+        <div class="affixes-wrap">
+          <div class="affixes-label">Affissi</div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Intelligence</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Weapon Damage</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ Damage Over Time Multiplier</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Lightning Damage Multiplier</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">⚔ Offensive: Damage Over Time (Worldly Finesse)</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">🔸 x24% Lightning Damage (×2)</div></div>
+        </div>
+      </div>
+
+      <!-- 7. AMULET -->
+      <div class="item-card" data-build="1" data-id="b1-amulet">
+        <div class="item-header" onclick="toggleItem(this)">
+          <div class="item-checkbox"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="item-meta">
+            <div class="item-slot">Amulet</div>
+            <div class="item-name legendary">Aspect of Elemental Constellation</div>
+            <span class="item-type-badge badge-legendary">Legendary Aspect · Offensive · Sorcerer</span>
+          </div>
+          <div class="owned-badge">✓ Ottenuto</div>
+        </div>
+        <div class="item-effect">While you have an equal number of Frost, Pyromancy, and Shock Skills equipped, you deal [80-120%] increased damage.</div>
+        <div class="affixes-wrap">
+          <div class="affixes-label">Affissi</div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Intelligence</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Vulnerable Damage Multiplier</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ Damage Over Time Multiplier</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Lightning Damage Multiplier</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">⚔ Resource: Cooldown Reduction (Worldly Stability)</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">🔸 2625 Fire Resistance</div></div>
+        </div>
+      </div>
+
+      <!-- 8. RING 1 -->
+      <div class="item-card" data-build="1" data-id="b1-ring1">
+        <div class="item-header" onclick="toggleItem(this)">
+          <div class="item-checkbox"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="item-meta">
+            <div class="item-slot">Ring 1</div>
+            <div class="item-name legendary">Aspect of Splintering Energy</div>
+            <span class="item-type-badge badge-legendary">Legendary Aspect · Offensive · Sorcerer</span>
+          </div>
+          <div class="owned-badge">✓ Ottenuto</div>
+        </div>
+        <div class="item-effect">Your Shock Skills deal x [120-180%] increased damage, but this bonus is reduced by 10% per subsequent hit.</div>
+        <div class="affixes-wrap">
+          <div class="affixes-label">Affissi</div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Intelligence</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Maximum Life</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Cooldown Reduction</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ Damage Over Time Multiplier</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">⚔ Resource: Cooldown Reduction (Worldly Stability)</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">🔸 2625 Fire Resistance</div></div>
+        </div>
+        <div class="source-note">🗺 Sbloccato completando Crumbling Hekma in Kehjistan</div>
+      </div>
+
+      <!-- 9. RING 2 -->
+      <div class="item-card" data-build="1" data-id="b1-ring2">
+        <div class="item-header" onclick="toggleItem(this)">
+          <div class="item-checkbox"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="item-meta">
+            <div class="item-slot">Ring 2</div>
+            <div class="item-name legendary">Storm Splitter's Aspect</div>
+            <span class="item-type-badge badge-legendary">Legendary Aspect · Offensive · Sorcerer</span>
+          </div>
+          <div class="owned-badge">✓ Ottenuto</div>
+        </div>
+        <div class="item-effect">Your non-Channeled Shock Skills deal x [30-45%] increased damage and have a 15% chance to trigger themselves on Cast.</div>
+        <div class="affixes-wrap">
+          <div class="affixes-label">Affissi</div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Intelligence</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Maximum Life</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Cooldown Reduction</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ Damage Over Time Multiplier</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">⚔ Resource: Cooldown Reduction (Worldly Stability)</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">🔸 2625 Poison Resistance</div></div>
+        </div>
+      </div>
+
+    </div><!-- /build1 grid -->
+  </div><!-- /build1 -->
+
+  <div class="section-divider"><span>Versione Alternativa</span></div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- BUILD 2 -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="build-section">
+    <div class="build-title">
+      Build 2 — Mythic Variant
+      <span class="build-badge" style="background:rgba(212,160,255,0.12);border-color:rgba(212,160,255,0.3);color:var(--mythic)">Mythic</span>
+      <span class="build-progress-mini" id="b2count"><span>0</span> / 9 item</span>
+    </div>
+
+    <div class="items-grid" id="build2">
+
+      <!-- 1. HELM — MYTHIC -->
+      <div class="item-card" data-build="2" data-id="b2-helm">
+        <div class="item-header" onclick="toggleItem(this)">
+          <div class="item-checkbox"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="item-meta">
+            <div class="item-slot">Helm</div>
+            <div class="item-name mythic">Harlequin Crest</div>
+            <span class="item-type-badge badge-mythic">Mythic Unique Helm</span>
+          </div>
+          <div class="owned-badge">✓ Ottenuto</div>
+        </div>
+        <div class="item-effect">Gain 20% Damage Reduction. In addition, gain +4 Ranks to all Skills.</div>
+        <div class="affixes-wrap">
+          <div class="affixes-label">Affissi</div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">22 Maximum Resource</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">1875 Armor</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">2500 Maximum Life</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ 12.5% Cooldown Reduction</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">⚔ Defensive: Maximum Life (Worldly Endurance)</div></div>
+        </div>
+      </div>
+
+      <!-- 2. CHEST — same as build 1 -->
+      <div class="item-card" data-build="2" data-id="b2-chest">
+        <div class="item-header" onclick="toggleItem(this)">
+          <div class="item-checkbox"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="item-meta">
+            <div class="item-slot">Chest Armor</div>
+            <div class="item-name unique">Raiment of the Sea</div>
+            <span class="item-type-badge badge-unique">Unique · Sorcerer</span>
+          </div>
+          <div class="owned-badge">✓ Ottenuto</div>
+        </div>
+        <div class="item-effect">Blizzard's effects linger on enemies for an additional [100-120%] of its duration.</div>
+        <div class="affixes-wrap">
+          <div class="affixes-label">Affissi</div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ Intelligence</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ Maximum Life</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Armor</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Resistance to All Elements</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">⚔ Defensive: Maximum Life (Worldly Endurance)</div></div>
+        </div>
+      </div>
+
+      <!-- 3. GLOVES -->
+      <div class="item-card" data-build="2" data-id="b2-gloves">
+        <div class="item-header" onclick="toggleItem(this)">
+          <div class="item-checkbox"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="item-meta">
+            <div class="item-slot">Gloves</div>
+            <div class="item-name legendary">Aspect of Arrogance</div>
+            <span class="item-type-badge badge-legendary">Legendary Aspect · Offensive · Sorcerer</span>
+          </div>
+          <div class="owned-badge">✓ Ottenuto</div>
+        </div>
+        <div class="item-effect">Shock Skills deal x [30-45%] increased damage to Close or Stunned enemies. These bonuses can stack.</div>
+        <div class="affixes-wrap">
+          <div class="affixes-label">Affissi</div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Intelligence</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ Damage Over Time Multiplier</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Vulnerable Damage Multiplier</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Ranks to Core Skills</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">⚔ Offensive: Damage Over Time (Worldly Finesse)</div></div>
+        </div>
+      </div>
+
+      <!-- 4. PANTS — TEMERITY -->
+      <div class="item-card" data-build="2" data-id="b2-pants">
+        <div class="item-header" onclick="toggleItem(this)">
+          <div class="item-checkbox"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="item-meta">
+            <div class="item-slot">Pants</div>
+            <div class="item-name unique">Temerity</div>
+            <span class="item-type-badge badge-unique">Unique Pants</span>
+          </div>
+          <div class="owned-badge">✓ Ottenuto</div>
+        </div>
+        <div class="item-effect">Effects that Heal you beyond 100% Life grant you a Barrier up to [80-100%] of your Maximum Life for 8 seconds. You may now drink your Healing Potion while at full Life.</div>
+        <div class="affixes-wrap">
+          <div class="affixes-label">Affissi</div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Intelligence</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ Maximum Life</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Armor</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Resistance to All Elements</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">⚔ Defensive: Maximum Life (Worldly Endurance)</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">🔸 90 Intelligence (×2)</div></div>
+        </div>
+      </div>
+
+      <!-- 5. BOOTS — same -->
+      <div class="item-card" data-build="2" data-id="b2-boots">
+        <div class="item-header" onclick="toggleItem(this)">
+          <div class="item-checkbox"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="item-meta">
+            <div class="item-slot">Boots</div>
+            <div class="item-name legendary">Aspect of Shredding Blades</div>
+            <span class="item-type-badge badge-legendary">Legendary Aspect · Utility · Sorcerer</span>
+          </div>
+          <div class="owned-badge">✓ Ottenuto</div>
+        </div>
+        <div class="item-effect">Conjuration damage makes enemies Vulnerable for 4 seconds. You deal x [15-20%] increased damage to Vulnerable enemies.</div>
+        <div class="affixes-wrap">
+          <div class="affixes-label">Affissi</div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ Intelligence</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Maximum Life</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Ranks to Blizzard</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Armor</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">⚔ Mobility: Movement Speed (Natural Motion)</div></div>
+        </div>
+      </div>
+
+      <!-- 6. WEAPON — same -->
+      <div class="item-card" data-build="2" data-id="b2-weapon">
+        <div class="item-header" onclick="toggleItem(this)">
+          <div class="item-checkbox"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="item-meta">
+            <div class="item-slot">Weapon (Staff)</div>
+            <div class="item-name legendary">Aspect of Armageddon</div>
+            <span class="item-type-badge badge-legendary">Legendary Aspect · Offensive · Sorcerer</span>
+          </div>
+          <div class="owned-badge">✓ Ottenuto</div>
+        </div>
+        <div class="item-effect">Your Ultimate Skill grants you [150-225%] increased damage of its element type while active.</div>
+        <div class="affixes-wrap">
+          <div class="affixes-label">Affissi</div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Intelligence</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Weapon Damage</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ Damage Over Time Multiplier</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Lightning Damage Multiplier</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">⚔ Offensive: Damage Over Time (Worldly Finesse)</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">🔸 x24% Lightning Damage (×2)</div></div>
+        </div>
+      </div>
+
+      <!-- 7. AMULET — same -->
+      <div class="item-card" data-build="2" data-id="b2-amulet">
+        <div class="item-header" onclick="toggleItem(this)">
+          <div class="item-checkbox"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="item-meta">
+            <div class="item-slot">Amulet</div>
+            <div class="item-name legendary">Aspect of Elemental Constellation</div>
+            <span class="item-type-badge badge-legendary">Legendary Aspect · Offensive · Sorcerer</span>
+          </div>
+          <div class="owned-badge">✓ Ottenuto</div>
+        </div>
+        <div class="item-effect">While you have an equal number of Frost, Pyromancy, and Shock Skills equipped, you deal [80-120%] increased damage.</div>
+        <div class="affixes-wrap">
+          <div class="affixes-label">Affissi</div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Intelligence</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Vulnerable Damage Multiplier</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ Damage Over Time Multiplier</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Lightning Damage Multiplier</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">⚔ Resource: Cooldown Reduction (Worldly Stability)</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">🔸 2625 Fire Resistance</div></div>
+        </div>
+      </div>
+
+      <!-- 8. RING 1 — RING OF STARLESS SKIES -->
+      <div class="item-card" data-build="2" data-id="b2-ring1">
+        <div class="item-header" onclick="toggleItem(this)">
+          <div class="item-checkbox"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="item-meta">
+            <div class="item-slot">Ring 1</div>
+            <div class="item-name mythic">Ring of Starless Skies</div>
+            <span class="item-type-badge badge-mythic">Mythic Unique Ring</span>
+          </div>
+          <div class="owned-badge">✓ Ottenuto</div>
+        </div>
+        <div class="item-effect">Spending your Primary Resource reduces the Resource cost of your Skills and increases your damage by x10% for 3 seconds, up to x50%.</div>
+        <div class="affixes-wrap">
+          <div class="affixes-label">Affissi</div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">18.75% Attack Speed</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">15% Critical Strike Chance</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">15.6% Lucky Hit Chance</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ 2 to Core Skills</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">⚔ Resource: Cooldown Reduction (Worldly Stability)</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">🔸 2625 Lightning Resistance</div></div>
+        </div>
+      </div>
+
+      <!-- 9. RING 2 — CONCEITED ASPECT -->
+      <div class="item-card" data-build="2" data-id="b2-ring2">
+        <div class="item-header" onclick="toggleItem(this)">
+          <div class="item-checkbox"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="item-meta">
+            <div class="item-slot">Ring 2</div>
+            <div class="item-name legendary">Conceited Aspect</div>
+            <span class="item-type-badge badge-legendary">Legendary Aspect · Offensive</span>
+          </div>
+          <div class="owned-badge">✓ Ottenuto</div>
+        </div>
+        <div class="item-effect">Deal x [40-60%] increased damage while you have a Barrier active.</div>
+        <div class="affixes-wrap">
+          <div class="affixes-label">Affissi</div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Intelligence</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Maximum Life</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">Cooldown Reduction</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text highlight">✦ Damage Over Time Multiplier</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">⚔ Resource: Cooldown Reduction (Worldly Stability)</div></div>
+          <div class="affix-row" onclick="toggleAffix(this)"><div class="affix-check"><div class="affix-check-dot"></div></div><div class="affix-text">🔸 2625 Poison Resistance</div></div>
+        </div>
+      </div>
+
+    </div><!-- /build2 grid -->
+  </div>
+
+  <div class="reset-wrap">
+    <button class="btn-reset" onclick="resetAll()">⟳ Azzera tutto</button>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+  const STORAGE_KEY = 'd4_sorcerer_tracker_v1';
+
+  // ── LOAD STATE ──
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : { items: {}, affixes: {} };
+    } catch { return { items: {}, affixes: {} }; }
+  }
+
+  function saveState(state) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  // ── TOGGLE ITEM ──
+  function toggleItem(header) {
+    const card = header.closest('.item-card');
+    const id = card.dataset.id;
+    const state = loadState();
+    const owned = !card.classList.contains('owned');
+    card.classList.toggle('owned', owned);
+    state.items[id] = owned;
+    saveState(state);
+    updateProgress();
+  }
+
+  // ── TOGGLE AFFIX ──
+  function toggleAffix(row) {
+    row.classList.toggle('checked');
+    const card = row.closest('.item-card');
+    const id = card.dataset.id;
+    const affixes = Array.from(card.querySelectorAll('.affix-row'));
+    const idx = affixes.indexOf(row);
+    const state = loadState();
+    if (!state.affixes[id]) state.affixes[id] = {};
+    state.affixes[id][idx] = row.classList.contains('checked');
+    saveState(state);
+    event && event.stopPropagation();
+  }
+
+  // ── UPDATE PROGRESS ──
+  function updateProgress() {
+    const allCards = document.querySelectorAll('.item-card');
+    const owned = document.querySelectorAll('.item-card.owned');
+    const total = allCards.length;
+    const got = owned.length;
+    const pct = total ? Math.round(got / total * 100) : 0;
+    document.getElementById('globalBar').style.width = pct + '%';
+    document.getElementById('globalCount').textContent = got + ' / ' + total + ' item';
+
+    ['1','2'].forEach(b => {
+      const bcards = document.querySelectorAll(`[data-build="${b}"]`);
+      const bownd  = document.querySelectorAll(`[data-build="${b}"].owned`);
+      const el = document.getElementById('b' + b + 'count');
+      if (el) el.querySelector('span').textContent = bownd.length + ' / ' + bcards.length;
+    });
+  }
+
+  // ── RESET ──
+  function resetAll() {
+    if (!confirm('Vuoi azzerare tutto il progresso?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    document.querySelectorAll('.item-card').forEach(c => c.classList.remove('owned'));
+    document.querySelectorAll('.affix-row').forEach(r => r.classList.remove('checked'));
+    updateProgress();
+  }
+
+  // ── RESTORE ON LOAD ──
+  (function restore() {
+    const state = loadState();
+    document.querySelectorAll('.item-card').forEach(card => {
+      const id = card.dataset.id;
+      if (state.items[id]) card.classList.add('owned');
+      if (state.affixes[id]) {
+        const affixRows = card.querySelectorAll('.affix-row');
+        Object.entries(state.affixes[id]).forEach(([idx, checked]) => {
+          if (checked && affixRows[idx]) affixRows[idx].classList.add('checked');
+        });
+      }
+    });
+    updateProgress();
+  })();
+</script>
+</body>
+</html>
